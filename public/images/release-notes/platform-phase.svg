@@ -1,0 +1,20 @@
+<svg width="800" height="400" viewBox="0 0 800 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="800" height="400" fill="#f1f5f9"/>
+  <rect x="150" y="75" width="190" height="128" rx="12" fill="#ffffff" stroke="#6366f1" stroke-width="3"/>
+  <rect x="150" y="207" width="190" height="8" rx="4" fill="#6366f1"/>
+  <rect x="262" y="190" width="10" height="17" fill="#6366f1"/>
+  <text x="245" y="262" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="#475569">ويب</text>
+  <rect x="455" y="55" width="105" height="175" rx="20" fill="#ffffff" stroke="#6366f1" stroke-width="3"/>
+  <rect x="480" y="70" width="55" height="115" rx="8" fill="#eef2ff"/>
+  <rect x="493" y="195" width="29" height="6" rx="3" fill="#6366f1"/>
+  <text x="507" y="262" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="#475569">موبايل</text>
+  <line x1="150" y1="335" x2="650" y2="335" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 6"/>
+  <g font-family="sans-serif" font-weight="bold" text-anchor="middle">
+    <circle cx="175" cy="335" r="24" fill="#6366f1"/><text x="175" y="342" font-size="20" fill="#ffffff">1</text>
+    <circle cx="294" cy="335" r="24" fill="#6366f1"/><text x="294" y="342" font-size="20" fill="#ffffff">2</text>
+    <circle cx="413" cy="335" r="24" fill="#6366f1"/><text x="413" y="342" font-size="20" fill="#ffffff">3</text>
+    <circle cx="532" cy="335" r="24" fill="#6366f1"/><text x="532" y="342" font-size="20" fill="#ffffff">4</text>
+    <circle cx="651" cy="335" r="24" fill="#6366f1"/><text x="651" y="342" font-size="20" fill="#ffffff">5</text>
+  </g>
+  <text x="400" y="388" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#94a3b8">اختيار المنصة والمرحلة</text>
+</svg>

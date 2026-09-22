@@ -22,7 +22,7 @@
                     <div class="p-5 flex items-center gap-5">
                         <div class="w-24 h-16 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 shrink-0 bg-gray-50 dark:bg-gray-800">
                             @if($note->image_path)
-                                <img src="{{ route('releaseNotes.image', $note->id) }}" alt="{{ $note->title }}" class="w-full h-full object-cover">
+                                <img src="{{ $note->imageUrl() }}" alt="{{ $note->title }}" class="w-full h-full object-cover">
                             @endif
                         </div>
                         <div class="flex-1 min-w-0">

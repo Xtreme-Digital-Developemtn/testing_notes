@@ -35,7 +35,7 @@
             <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">الصورة التوضيحية الحالية</label>
                 @if($note->image_path)
-                    <img src="{{ route('releaseNotes.image', $note->id) }}" alt="{{ $note->title }}" class="h-32 rounded-lg border border-gray-200 dark:border-gray-700 mb-3">
+                    <img src="{{ $note->imageUrl() }}" alt="{{ $note->title }}" class="h-32 rounded-lg border border-gray-200 dark:border-gray-700 mb-3">
                 @else
                     <p class="text-xs text-gray-400 dark:text-gray-500 mb-3">لا توجد صورة مرفقة</p>
                 @endif

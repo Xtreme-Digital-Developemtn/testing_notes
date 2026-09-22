@@ -1,0 +1,16 @@
+<svg width="800" height="400" viewBox="0 0 800 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="800" height="400" fill="#f1f5f9"/>
+  <rect x="140" y="50" width="520" height="300" rx="18" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <rect x="140" y="50" width="520" height="58" rx="18" fill="#eef2ff"/>
+  <rect x="140" y="82" width="520" height="26" fill="#eef2ff"/>
+  <circle cx="180" cy="79" r="15" fill="#6366f1"/>
+  <text x="210" y="74" font-family="sans-serif" font-size="16" font-weight="bold" fill="#3730a3">هل تم حل طلبك؟</text>
+  <text x="210" y="94" font-family="sans-serif" font-size="12" fill="#818cf8">تقييم الطلب</text>
+  <rect x="175" y="145" width="220" height="64" rx="14" fill="#22c55e"/>
+  <path d="M 208 177 L 230 199 L 262 163" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="286" y="186" font-family="sans-serif" font-size="19" font-weight="bold" fill="#ffffff">نعم تم الحل</text>
+  <rect x="415" y="145" width="220" height="64" rx="14" fill="#ef4444"/>
+  <path d="M 448 161 L 482 195 M 482 161 L 448 195" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+  <text x="508" y="186" font-family="sans-serif" font-size="19" font-weight="bold" fill="#ffffff">لا لم يتم الحل</text>
+  <text x="400" y="265" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#94a3b8">يمكنك تغيير اختيارك في أي وقت</text>
+</svg>

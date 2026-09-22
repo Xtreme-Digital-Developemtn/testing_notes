@@ -36,7 +36,7 @@
                                 </div>
                                 @if($note->image_path)
                                     <div class="border-t border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/40 p-2">
-                                        <img src="{{ route('releaseNotes.image', $note->id) }}" alt="{{ $note->title }}" class="w-full h-auto rounded-lg">
+                                        <img src="{{ $note->imageUrl() }}" alt="{{ $note->title }}" class="w-full h-auto rounded-lg">
                                     </div>
                                 @endif
                             </div>
