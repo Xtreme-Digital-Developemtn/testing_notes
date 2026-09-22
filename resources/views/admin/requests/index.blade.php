@@ -26,11 +26,23 @@
                 <option value="medium" {{ request('priority') == 'medium' ? 'selected' : '' }}>متوسطة</option>
                 <option value="high" {{ request('priority') == 'high' ? 'selected' : '' }}>عالية</option>
             </select>
+            <select name="platform" class="bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2.5 text-sm">
+                <option value="">كل المنصات</option>
+                <option value="web" {{ request('platform') == 'web' ? 'selected' : '' }}>ويب</option>
+                <option value="mobile" {{ request('platform') == 'mobile' ? 'selected' : '' }}>موبايل</option>
+            </select>
+            <select name="phase" class="bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2.5 text-sm">
+                <option value="">كل المراحل</option>
+                @foreach(range(1, 5) as $ph)
+                    <option value="{{ $ph }}" {{ request('phase') == $ph ? 'selected' : '' }}>المرحلة {{ $ph }}</option>
+                @endforeach
+            </select>
             <select name="status" class="bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2.5 text-sm">
                 <option value="">كل الحالات</option>
                 <option value="not_started" {{ request('status') == 'not_started' ? 'selected' : '' }}>لم تبدأ</option>
                 <option value="in_progress" {{ request('status') == 'in_progress' ? 'selected' : '' }}>قيد التنفيذ</option>
                 <option value="solved" {{ request('status') == 'solved' ? 'selected' : '' }}>تم الحل</option>
+                <option value="rejected" {{ request('status') == 'rejected' ? 'selected' : '' }}>مرفوض</option>
             </select>
             <select name="year" class="bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2.5 text-sm">
                 <option value="">كل السنوات</option>
@@ -61,6 +73,8 @@
                         <tr class="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
                             <th class="py-3 px-5 text-gray-500 dark:text-gray-400 font-medium">العميل</th>
                             <th class="py-3 px-5 text-gray-500 dark:text-gray-400 font-medium">العنوان</th>
+                            <th class="py-3 px-5 text-gray-500 dark:text-gray-400 font-medium">المنصة</th>
+                            <th class="py-3 px-5 text-gray-500 dark:text-gray-400 font-medium">المرحلة</th>
                             <th class="py-3 px-5 text-gray-500 dark:text-gray-400 font-medium">الأولوية</th>
                             <th class="py-3 px-5 text-gray-500 dark:text-gray-400 font-medium">الحالة</th>
                             <th class="py-3 px-5 text-gray-500 dark:text-gray-400 font-medium">حل بواسطة</th>
@@ -74,6 +88,16 @@
                                 <td class="py-3.5 px-5">
                                     <a href="{{ route('admin.requests.show', $req->id) }}" class="text-primary hover:underline font-medium">{{ $req->title }}</a>
                                 </td>
+                                <td class="py-3.5 px-5">
+                                    @if($req->platform === 'web')
+                                        <span class="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">ويب</span>
+                                    @elseif($req->platform === 'mobile')
+                                        <span class="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300">موبايل</span>
+                                    @else
+                                        <span class="text-gray-400 dark:text-gray-500">-</span>
+                                    @endif
+                                </td>
+                                <td class="py-3.5 px-5">{{ $req->phase ? 'المرحلة ' . $req->phase : '-' }}</td>
                                 <td class="py-3.5 px-5">@include('components.priority-badge', ['priority' => $req->priority])</td>
                                 <td class="py-3.5 px-5">@include('components.status-badge', ['status' => $req->status])</td>
                                 <td class="py-3.5 px-5 text-gray-500 dark:text-gray-400">{{ $req->solver?->name ?? '-' }}</td>

@@ -15,7 +15,7 @@
             @include('components.status-badge', ['status' => $clientRequest->status])
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
             <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
                 <span class="text-gray-500 dark:text-gray-400 text-xs">العميل</span>
                 <p class="mt-1.5 text-sm font-medium">{{ $clientRequest->user->name }}</p>
@@ -27,6 +27,40 @@
             <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
                 <span class="text-gray-500 dark:text-gray-400 text-xs">التاريخ</span>
                 <p class="mt-1.5 text-sm font-medium">{{ $clientRequest->created_at->format('Y-m-d H:i') }}</p>
+            </div>
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                <span class="text-gray-500 dark:text-gray-400 text-xs">المنصة</span>
+                <p class="mt-1.5 text-sm font-medium">
+                    @if($clientRequest->platform === 'web') ويب
+                    @elseif($clientRequest->platform === 'mobile') موبايل
+                    @else <span class="text-gray-400 dark:text-gray-500">-</span> @endif
+                </p>
+            </div>
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                <span class="text-gray-500 dark:text-gray-400 text-xs">المرحلة</span>
+                <p class="mt-1.5 text-sm font-medium">@if($clientRequest->phase) المرحلة {{ $clientRequest->phase }} @else <span class="text-gray-400 dark:text-gray-500">-</span> @endif</p>
+            </div>
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                <span class="text-gray-500 dark:text-gray-400 text-xs">تقييم العميل</span>
+                <div class="mt-1.5">
+                    @if($clientRequest->status === 'solved')
+                        @if($clientRequest->client_rating === 'yes')
+                            <span class="inline-flex items-center gap-1.5 text-green-600 dark:text-green-400 text-sm font-semibold">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                نعم تم الحل
+                            </span>
+                        @elseif($clientRequest->client_rating === 'no')
+                            <span class="inline-flex items-center gap-1.5 text-red-600 dark:text-red-400 text-sm font-semibold">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                لم يتم الحل
+                            </span>
+                        @else
+                            <span class="text-gray-400 dark:text-gray-500 text-sm">لم يقم بالتقييم بعد</span>
+                        @endif
+                    @else
+                        <span class="text-gray-400 dark:text-gray-500 text-sm">غير متاح</span>
+                    @endif
+                </div>
             </div>
         </div>
 
@@ -94,15 +128,31 @@
 
         <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
             <h2 class="text-lg font-bold mb-4">تغيير الحالة</h2>
-            <form method="POST" action="{{ route('admin.requests.updateStatus', $clientRequest->id) }}" class="flex flex-wrap items-center gap-4">
+            @if($clientRequest->status === 'rejected' && $clientRequest->reject_reason)
+                <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg px-4 py-3 text-sm text-red-700 dark:text-red-300 mb-4">
+                    <span class="font-semibold">سبب الرفض:</span> {{ $clientRequest->reject_reason }}
+                </div>
+            @endif
+            <form method="POST" action="{{ route('admin.requests.updateStatus', $clientRequest->id) }}" class="space-y-4">
                 @csrf
                 @method('PATCH')
-                <select name="status" class="bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2.5 text-sm">
-                    <option value="not_started" {{ $clientRequest->status == 'not_started' ? 'selected' : '' }}>لم تبدأ</option>
-                    <option value="in_progress" {{ $clientRequest->status == 'in_progress' ? 'selected' : '' }}>قيد التنفيذ</option>
-                    <option value="solved" {{ $clientRequest->status == 'solved' ? 'selected' : '' }}>تم الحل</option>
-                </select>
-                <button type="submit" class="bg-admin-500 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-admin-700 transition-colors">تحديث الحالة</button>
+                <div class="flex flex-wrap items-center gap-4">
+                    <select name="status" class="bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2.5 text-sm">
+                        <option value="not_started" {{ $clientRequest->status == 'not_started' ? 'selected' : '' }}>لم تبدأ</option>
+                        <option value="in_progress" {{ $clientRequest->status == 'in_progress' ? 'selected' : '' }}>قيد التنفيذ</option>
+                        <option value="solved" {{ $clientRequest->status == 'solved' ? 'selected' : '' }}>تم الحل</option>
+                        <option value="rejected" {{ $clientRequest->status == 'rejected' ? 'selected' : '' }}>مرفوض</option>
+                    </select>
+                    <button type="submit" class="bg-admin-500 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-admin-700 transition-colors">تحديث الحالة</button>
+                </div>
+                <div>
+                    <label class="block text-gray-500 dark:text-gray-400 text-xs mb-1.5">سبب الرفض (اختياري - يُرسل للعميل عند رفض الطلب)</label>
+                    <input type="text" name="reason" value="{{ $clientRequest->reject_reason }}" placeholder="اكتب سبب الرفض هنا..."
+                        class="w-full max-w-lg bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-primary focus:border-transparent">
+                    @error('reason')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
             </form>
         </div>
 
@@ -148,6 +198,11 @@
                                     {{ $isAdmin ? $reply->admin->name : $reply->user->name }}
                                 </p>
                                 <p class="text-gray-700 dark:text-gray-300 text-sm">{{ $reply->body }}</p>
+                                @if($reply->image_path)
+                                    <a href="{{ route('reply.image', $reply->id) }}" target="_blank" class="block mt-2">
+                                        <img src="{{ route('reply.image', $reply->id) }}" alt="صورة التعليق" class="max-w-full max-h-60 rounded-lg border border-gray-200 dark:border-gray-700">
+                                    </a>
+                                @endif
                             </div>
                             <p class="text-xs text-gray-400 dark:text-gray-500 mt-1 {{ $isAdmin ? 'text-right' : '' }}">{{ $reply->created_at->diffForHumans() }}</p>
                         </div>
@@ -156,12 +211,22 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('admin.requests.reply', $clientRequest->id) }}" class="border-t border-gray-200 dark:border-gray-700 pt-4">
+        <form method="POST" action="{{ route('admin.requests.reply', $clientRequest->id) }}" enctype="multipart/form-data" class="border-t border-gray-200 dark:border-gray-700 pt-4">
             @csrf
             <textarea name="body" rows="2" placeholder="اكتب رداً هنا..." required class="w-full bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-primary focus:border-transparent resize-none"></textarea>
             @error('body')
                 <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
             @enderror
+            <div class="mt-3">
+                <label class="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 cursor-pointer hover:text-admin-500 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <input type="file" name="image" accept="image/*" class="hidden">
+                    <span>إرفاق صورة (اختياري)</span>
+                </label>
+                @error('image')
+                    <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                @enderror
+            </div>
             <div class="flex justify-end mt-3">
                 <button type="submit" class="bg-admin-500 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-admin-700 transition-colors">إرسال الرد</button>
             </div>

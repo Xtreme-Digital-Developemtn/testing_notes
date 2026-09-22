@@ -14,7 +14,11 @@ class ClientRequest extends Model
         'title',
         'description',
         'priority',
+        'platform',
+        'phase',
         'status',
+        'client_rating',
+        'reject_reason',
         'image_path',
         'video_path',
     ];

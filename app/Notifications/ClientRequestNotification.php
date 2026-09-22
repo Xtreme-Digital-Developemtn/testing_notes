@@ -29,6 +29,7 @@ class ClientRequestNotification extends Notification
             'in_progress' => 'بدء العمل على طلبك',
             'solved'      => 'تم حل طلبك',
             'reply'       => 'رد جديد على طلبك',
+            'rejected'    => 'تم رفض طلبك',
             default       => 'إشعار جديد',
         };
 

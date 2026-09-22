@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Models\AdminNotification;
 use App\Models\ClientRequest;
+use App\Models\Message;
 use App\Models\Notification;
 use App\Models\Reply;
 use App\Models\User;
@@ -46,6 +47,14 @@ class AdminRequestController extends Controller
             $query->where('priority', $priority);
         }
 
+        if ($platform = $request->get('platform')) {
+            $query->where('platform', $platform);
+        }
+
+        if ($phase = $request->get('phase')) {
+            $query->where('phase', $phase);
+        }
+
         if ($status = $request->get('status')) {
             $query->where('status', $status);
         }
@@ -75,7 +84,8 @@ class AdminRequestController extends Controller
     public function updateStatus(Request $request, $id)
     {
         $data = $request->validate([
-            'status' => 'required|in:not_started,in_progress,solved',
+            'status' => 'required|in:not_started,in_progress,solved,rejected',
+            'reason' => 'nullable|string|max:500',
         ]);
 
         $clientRequest = ClientRequest::findOrFail($id);
@@ -83,12 +93,19 @@ class AdminRequestController extends Controller
 
         $updateData = ['status' => $data['status']];
 
+        if ($data['status'] === 'rejected') {
+            $updateData['reject_reason'] = $data['reason'] ?? null;
+        } else {
+            $updateData['reject_reason'] = null;
+        }
+
         if ($data['status'] === 'solved' && $oldStatus !== 'solved') {
             $updateData['admin_id'] = Auth::guard('admin')->id();
         }
 
         if ($data['status'] !== 'solved') {
             $updateData['admin_id'] = null;
+            $updateData['client_rating'] = null;
         }
 
         $clientRequest->update($updateData);
@@ -123,6 +140,32 @@ class AdminRequestController extends Controller
             );
         }
 
+        if ($data['status'] === 'rejected' && $oldStatus !== 'rejected') {
+            $message = "تم رفض طلبك: {$clientRequest->title}";
+
+            if (!empty($data['reason'])) {
+                $message .= "، السبب: {$data['reason']}";
+            }
+
+            Notification::create([
+                'user_id'    => $clientRequest->user_id,
+                'request_id' => $clientRequest->id,
+                'type'       => 'rejected',
+                'message'    => $message,
+            ]);
+
+            Message::create([
+                'user_id'    => $clientRequest->user_id,
+                'admin_id'   => Auth::guard('admin')->id(),
+                'request_id' => $clientRequest->id,
+                'body'       => $message,
+            ]);
+
+            $clientRequest->user->notify(
+                new ClientRequestNotification($clientRequest, 'rejected', $message)
+            );
+        }
+
         return redirect()->route('admin.requests.show', $id)
             ->with('success', 'تم تحديث حالة الطلب بنجاح');
     }
@@ -130,15 +173,27 @@ class AdminRequestController extends Controller
     public function reply(Request $request, $id)
     {
         $data = $request->validate([
-            'body' => 'required|string|max:2000',
+            'body'  => 'required|string|max:2000',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
         ]);
 
         $clientRequest = ClientRequest::findOrFail($id);
+
+        $imagePath = null;
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            $imagePath = $file->storeAs(
+                "requests/{$clientRequest->user_id}/{$clientRequest->id}/replies",
+                'reply_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension(),
+                'local'
+            );
+        }
 
         Reply::create([
             'request_id' => $clientRequest->id,
             'admin_id'   => Auth::guard('admin')->id(),
             'body'       => $data['body'],
+            'image_path' => $imagePath,
         ]);
 
         $message = "ردّ المحاسب على طلبك: {$clientRequest->title}";

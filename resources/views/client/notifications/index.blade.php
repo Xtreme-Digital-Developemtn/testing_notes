@@ -15,6 +15,7 @@
                 <option value="in_progress" {{ request('type') == 'in_progress' ? 'selected' : '' }}>قيد التنفيذ</option>
                 <option value="solved" {{ request('type') == 'solved' ? 'selected' : '' }}>تم الحل</option>
                 <option value="reply" {{ request('type') == 'reply' ? 'selected' : '' }}>تعليق/رد</option>
+                <option value="rejected" {{ request('type') == 'rejected' ? 'selected' : '' }}>مرفوض</option>
             </select>
             <button type="submit" class="bg-gray-800 dark:bg-gray-700 text-white px-4 py-2.5 rounded-lg text-sm">تصفية</button>
             <a href="{{ route('client.notifications.index') }}" class="bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-4 py-2.5 rounded-lg text-sm">إعادة</a>
@@ -37,6 +38,10 @@
                             @elseif($notification->type === 'solved')
                                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                </span>
+                            @elseif($notification->type === 'rejected')
+                                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                 </span>
                             @else
                                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">

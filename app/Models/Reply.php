@@ -11,6 +11,7 @@ class Reply extends Model
         'user_id',
         'admin_id',
         'body',
+        'image_path',
     ];
 
     public function request()

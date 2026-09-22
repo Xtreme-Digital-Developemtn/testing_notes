@@ -5,13 +5,16 @@ use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminMessageController;
 use App\Http\Controllers\Admin\AdminNotificationController;
 use App\Http\Controllers\Admin\AdminRequestController;
+use App\Http\Controllers\Admin\AdminReleaseNoteController;
 use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Client\ClientDashboardController;
 use App\Http\Controllers\Client\ClientMessageController;
 use App\Http\Controllers\Client\ClientNotificationController;
 use App\Http\Controllers\Client\ClientRequestController;
+use App\Http\Controllers\Client\ClientReleaseNoteController;
 use App\Http\Controllers\Client\ClientStorageController;
 use App\Models\MediaFile;
+use App\Models\Reply;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -48,6 +51,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/requests', [ClientRequestController::class, 'store'])->name('client.requests.store');
     Route::get('/requests/{id}', [ClientRequestController::class, 'show'])->name('client.requests.show');
     Route::post('/requests/{id}/reply', [ClientRequestController::class, 'reply'])->name('client.requests.reply');
+    Route::post('/requests/{id}/rating', [ClientRequestController::class, 'rate'])->name('client.requests.rate');
 
     Route::get('/notifications', [ClientNotificationController::class, 'index'])->name('client.notifications.index');
 
@@ -55,6 +59,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/messages/{id}/read', [ClientMessageController::class, 'markAsRead'])->name('client.messages.read');
 
     Route::get('/storage-files', [ClientStorageController::class, 'index'])->name('client.storage.index');
+
+    Route::get('/release-notes', [ClientReleaseNoteController::class, 'index'])->name('client.releaseNotes.index');
 });
 
 /*
@@ -79,6 +85,13 @@ Route::prefix('admin')->middleware('auth:admin')->group(function () {
 
     Route::get('/settings', [AdminSettingsController::class, 'index'])->name('admin.settings.index');
     Route::post('/settings', [AdminSettingsController::class, 'update'])->name('admin.settings.update');
+
+    Route::get('/release-notes', [AdminReleaseNoteController::class, 'index'])->name('admin.releaseNotes.index');
+    Route::get('/release-notes/create', [AdminReleaseNoteController::class, 'create'])->name('admin.releaseNotes.create');
+    Route::post('/release-notes', [AdminReleaseNoteController::class, 'store'])->name('admin.releaseNotes.store');
+    Route::get('/release-notes/{id}/edit', [AdminReleaseNoteController::class, 'edit'])->name('admin.releaseNotes.edit');
+    Route::put('/release-notes/{id}', [AdminReleaseNoteController::class, 'update'])->name('admin.releaseNotes.update');
+    Route::delete('/release-notes/{id}', [AdminReleaseNoteController::class, 'destroy'])->name('admin.releaseNotes.destroy');
 });
 
 /*
@@ -138,3 +151,25 @@ Route::get('/storage/inline/{id}', function ($id) {
 
     abort(403);
 })->name('storage.inline');
+
+Route::get('/release-notes/image/{id}', [ClientReleaseNoteController::class, 'image'])->name('releaseNotes.image');
+
+Route::get('/storage/reply-image/{id}', function ($id) {
+    $reply = Reply::findOrFail($id);
+    $clientRequest = $reply->request;
+
+    if (Auth::guard('admin')->check() || $clientRequest->user_id === Auth::id()) {
+        if (!$reply->image_path || !Storage::disk('local')->exists($reply->image_path)) {
+            abort(404);
+        }
+
+        $path = Storage::disk('local')->path($reply->image_path);
+
+        return response()->file($path, [
+            'Content-Type'        => Storage::disk('local')->mimeType($reply->image_path),
+            'Content-Disposition' => 'inline; filename="' . basename($reply->image_path) . '"',
+        ]);
+    }
+
+    abort(403);
+})->name('reply.image');

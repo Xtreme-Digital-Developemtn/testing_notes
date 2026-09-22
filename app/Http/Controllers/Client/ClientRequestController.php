@@ -67,6 +67,8 @@ class ClientRequestController extends Controller
             'title'       => 'required|string|max:255',
             'description' => 'required|string',
             'priority'    => 'required|in:low,medium,high',
+            'platform'    => 'required|in:web,mobile',
+            'phase'       => 'required|integer|between:1,5',
             'image'       => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
             'video'       => 'nullable|mimes:mp4,mov|max:65536',
             'document'    => 'nullable|mimes:pdf|max:20480',
@@ -77,6 +79,8 @@ class ClientRequestController extends Controller
             'title'       => $data['title'],
             'description' => $data['description'],
             'priority'    => $data['priority'],
+            'platform'    => $data['platform'],
+            'phase'       => $data['phase'],
             'status'      => 'not_started',
         ]);
 
@@ -153,18 +157,66 @@ class ClientRequestController extends Controller
         return view('client.requests.show', compact('clientRequest'));
     }
 
-    public function reply(Request $request, $id)
+    public function rate(Request $request, $id)
     {
         $data = $request->validate([
-            'body' => 'required|string|max:2000',
+            'rating' => 'required|in:yes,no',
         ]);
 
         $clientRequest = ClientRequest::where('user_id', Auth::id())->findOrFail($id);
+
+        if ($clientRequest->status !== 'solved') {
+            return redirect()->route('client.requests.show', $id)
+                ->with('error', 'لا يمكنك التقييم إلا بعد حل الطلب');
+        }
+
+        $clientRequest->update(['client_rating' => $data['rating']]);
+
+        $message = $data['rating'] === 'yes'
+            ? "أكّد العميل حل الطلب: {$clientRequest->title}"
+            : "أفاد العميل أن الطلب لم يتم حله: {$clientRequest->title}";
+
+        foreach (Admin::all() as $admin) {
+            AdminNotification::create([
+                'admin_id'   => $admin->id,
+                'user_id'    => Auth::id(),
+                'request_id' => $clientRequest->id,
+                'message'    => $message,
+            ]);
+
+            $admin->notify(new AdminRequestNotification($clientRequest, $message));
+        }
+
+        return redirect()->route('client.requests.show', $id)
+            ->with('success', $data['rating'] === 'yes'
+                ? 'شكراً لتأكيدك، تم تسجيل تقييمك بنجاح'
+                : 'تم تسجيل تقييمك، سيتم التواصل معك');
+    }
+
+    public function reply(Request $request, $id)
+    {
+        $data = $request->validate([
+            'body'  => 'required|string|max:2000',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
+        ]);
+
+        $clientRequest = ClientRequest::where('user_id', Auth::id())->findOrFail($id);
+
+        $imagePath = null;
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            $imagePath = $file->storeAs(
+                "requests/{$clientRequest->user_id}/{$clientRequest->id}/replies",
+                'reply_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension(),
+                'local'
+            );
+        }
 
         Reply::create([
             'request_id' => $clientRequest->id,
             'user_id'    => Auth::id(),
             'body'       => $data['body'],
+            'image_path' => $imagePath,
         ]);
 
         $admins = Admin::all();
