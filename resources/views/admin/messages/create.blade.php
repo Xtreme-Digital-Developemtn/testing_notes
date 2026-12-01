@@ -32,12 +32,13 @@
                     <svg class="w-4 h-4 text-admin-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
                     الطلب المرتبط (اختياري)
                 </label>
-                <select name="request_id" class="w-full bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-admin-500 focus:border-transparent">
-                    <option value="">بدون طلب</option>
+                <select id="request_id" name="request_id" class="w-full bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-admin-500 focus:border-transparent">
+                    <option value="">اختر العميل أولاً لعرض طلباته</option>
                     @foreach($requests as $req)
-                        <option value="{{ $req->id }}" {{ old('request_id', $selectedRequestId) == $req->id ? 'selected' : '' }}>{{ $req->title }}</option>
+                        <option value="{{ $req->id }}" data-user-id="{{ $req->user_id }}" {{ old('request_id', $selectedRequestId) == $req->id ? 'selected' : '' }}>{{ $req->title }}</option>
                     @endforeach
                 </select>
+                <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">تظهر فقط الطلبات التابعة للعميل المحدد</p>
             </div>
 
             <div>
@@ -79,6 +80,49 @@
     </div>
 
     <script>
+        // فلترة قائمة الطلبات: تظهر فقط طلبات العميل المحدد
+        (function () {
+            var userSelect = document.querySelector('select[name="user_id"]');
+            var requestSelect = document.getElementById('request_id');
+            if (!userSelect || !requestSelect) return;
+
+            var placeholder = requestSelect.querySelector('option[value=""]');
+            var allOptions = Array.prototype.filter.call(requestSelect.options, function (o) {
+                return o.value !== '';
+            });
+            var oldSelected = '{{ old('request_id', $selectedRequestId) }}';
+
+            function filterRequests() {
+                var userId = userSelect.value;
+                var current = requestSelect.value;
+                var found = false;
+
+                allOptions.forEach(function (opt) {
+                    var match = userId !== '' && opt.getAttribute('data-user-id') === userId;
+                    opt.hidden = !match;
+                    opt.disabled = !match;
+                    if (match && opt.value === current) found = true;
+                });
+
+                if (userId === '') {
+                    placeholder.textContent = 'اختر العميل أولاً لعرض طلباته';
+                } else {
+                    placeholder.textContent = 'بدون طلب';
+                }
+
+                if (!found) requestSelect.value = '';
+            }
+
+            userSelect.addEventListener('change', filterRequests);
+            filterRequests();
+
+            // لو في قيمة محفوظة من validation، نرجعها بعد الفلترة
+            if (oldSelected) {
+                requestSelect.value = oldSelected;
+                filterRequests();
+            }
+        })();
+
         document.querySelectorAll('.file-input').forEach(function (input) {
             input.addEventListener('change', function () {
                 var label = this.closest('label').querySelector('.file-name');

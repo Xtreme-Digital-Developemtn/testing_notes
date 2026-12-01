@@ -38,6 +38,19 @@ class AdminMessageController extends Controller
             'files.max'   => 'بحد أقصى 5 ملفات في الرسالة الواحدة',
         ]);
 
+        // الطلب المرتبط لازم يكون تابعاً للعميل المحدد
+        if (!empty($data['request_id'])) {
+            $belongs = ClientRequest::where('id', $data['request_id'])
+                ->where('user_id', $data['user_id'])
+                ->exists();
+
+            if (!$belongs) {
+                return back()
+                    ->withInput()
+                    ->withErrors(['request_id' => 'الطلب المحدد لا يخص هذا العميل']);
+            }
+        }
+
         $message = Message::create([
             'user_id'    => $data['user_id'],
             'admin_id'   => Auth::guard('admin')->id(),
