@@ -7,14 +7,18 @@ use App\Http\Controllers\Admin\AdminNotificationController;
 use App\Http\Controllers\Admin\AdminRequestController;
 use App\Http\Controllers\Admin\AdminReleaseNoteController;
 use App\Http\Controllers\Admin\AdminSettingsController;
+use App\Http\Controllers\Admin\AdminTestNoteController;
 use App\Http\Controllers\Client\ClientDashboardController;
 use App\Http\Controllers\Client\ClientMessageController;
 use App\Http\Controllers\Client\ClientNotificationController;
 use App\Http\Controllers\Client\ClientRequestController;
 use App\Http\Controllers\Client\ClientReleaseNoteController;
 use App\Http\Controllers\Client\ClientStorageController;
+use App\Http\Controllers\Client\ClientTestNoteController;
 use App\Models\MediaFile;
 use App\Models\Reply;
+use App\Models\TestNoteMediaFile;
+use App\Models\TestNoteReply;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -60,6 +64,13 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/storage-files', [ClientStorageController::class, 'index'])->name('client.storage.index');
 
+    Route::get('/test-notes', [ClientTestNoteController::class, 'index'])->name('client.testNotes.index');
+    Route::get('/test-notes/create', [ClientTestNoteController::class, 'create'])->name('client.testNotes.create');
+    Route::post('/test-notes', [ClientTestNoteController::class, 'store'])->name('client.testNotes.store');
+    Route::get('/test-notes/{id}', [ClientTestNoteController::class, 'show'])->name('client.testNotes.show');
+    Route::post('/test-notes/{id}/reply', [ClientTestNoteController::class, 'reply'])->name('client.testNotes.reply');
+    Route::post('/test-notes/{id}/rating', [ClientTestNoteController::class, 'rate'])->name('client.testNotes.rate');
+
     Route::get('/release-notes', [ClientReleaseNoteController::class, 'index'])->name('client.releaseNotes.index');
 });
 
@@ -82,6 +93,11 @@ Route::prefix('admin')->middleware('auth:admin')->group(function () {
     Route::get('/clients', [AdminClientController::class, 'index'])->name('admin.clients.index');
 
     Route::get('/notifications', [AdminNotificationController::class, 'index'])->name('admin.notifications.index');
+
+    Route::get('/test-notes', [AdminTestNoteController::class, 'index'])->name('admin.testNotes.index');
+    Route::get('/test-notes/{id}', [AdminTestNoteController::class, 'show'])->name('admin.testNotes.show');
+    Route::patch('/test-notes/{id}/status', [AdminTestNoteController::class, 'updateStatus'])->name('admin.testNotes.updateStatus');
+    Route::post('/test-notes/{id}/reply', [AdminTestNoteController::class, 'reply'])->name('admin.testNotes.reply');
 
     Route::get('/settings', [AdminSettingsController::class, 'index'])->name('admin.settings.index');
     Route::post('/settings', [AdminSettingsController::class, 'update'])->name('admin.settings.update');
@@ -173,3 +189,80 @@ Route::get('/storage/reply-image/{id}', function ($id) {
 
     abort(403);
 })->name('reply.image');
+
+/*
+|--------------------------------------------------------------------------
+| Test Notes (ملاحظات الاختبار) — serve files
+|--------------------------------------------------------------------------
+*/
+Route::get('/test-notes-media/serve/{id}', function ($id) {
+    $file = TestNoteMediaFile::findOrFail($id);
+
+    if (Auth::guard('admin')->check() || $file->user_id === Auth::id()) {
+        return Storage::disk('local')->download($file->path, $file->original_name);
+    }
+
+    abort(403);
+})->name('testNotes.media.serve');
+
+Route::get('/test-notes-media/inline/{id}', function ($id) {
+    $file = TestNoteMediaFile::findOrFail($id);
+
+    if (Auth::guard('admin')->check() || $file->user_id === Auth::id()) {
+        $path = Storage::disk('local')->path($file->path);
+        $mime = Storage::disk('local')->mimeType($file->path);
+        $size = filesize($path);
+
+        $headers = [
+            'Content-Type'        => $mime,
+            'Content-Disposition' => 'inline; filename="' . $file->original_name . '"',
+            'Accept-Ranges'       => 'bytes',
+            'Content-Length'      => $size,
+        ];
+
+        if (str_starts_with($mime, 'video/') || str_starts_with($mime, 'audio/')) {
+            if (request()->hasHeader('Range')) {
+                $range = request()->header('Range');
+                preg_match('/bytes=(\d+)-(\d*)/', $range, $matches);
+                $start = intval($matches[1]);
+                $end = isset($matches[2]) && $matches[2] !== '' ? intval($matches[2]) : $size - 1;
+                $chunkSize = $end - $start + 1;
+
+                header('HTTP/1.1 206 Partial Content');
+                header("Content-Range: bytes {$start}-{$end}/{$size}");
+                header("Content-Length: {$chunkSize}");
+                header("Content-Type: {$mime}");
+
+                $fp = fopen($path, 'r');
+                fseek($fp, $start);
+                echo fread($fp, $chunkSize);
+                fclose($fp);
+                exit;
+            }
+        }
+
+        return response()->file($path, $headers);
+    }
+
+    abort(403);
+})->name('testNotes.media.inline');
+
+Route::get('/test-notes/reply-image/{id}', function ($id) {
+    $reply = TestNoteReply::findOrFail($id);
+    $testNote = $reply->testNote;
+
+    if (Auth::guard('admin')->check() || $testNote->user_id === Auth::id()) {
+        if (!$reply->image_path || !Storage::disk('local')->exists($reply->image_path)) {
+            abort(404);
+        }
+
+        $path = Storage::disk('local')->path($reply->image_path);
+
+        return response()->file($path, [
+            'Content-Type'        => Storage::disk('local')->mimeType($reply->image_path),
+            'Content-Disposition' => 'inline; filename="' . basename($reply->image_path) . '"',
+        ]);
+    }
+
+    abort(403);
+})->name('testNotes.reply.image');
