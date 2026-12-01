@@ -79,6 +79,7 @@
                             <th class="py-3 px-5 text-gray-500 dark:text-gray-400 font-medium">الحالة</th>
                             <th class="py-3 px-5 text-gray-500 dark:text-gray-400 font-medium">حل بواسطة</th>
                             <th class="py-3 px-5 text-gray-500 dark:text-gray-400 font-medium">التاريخ</th>
+                            <th class="py-3 px-5 text-gray-500 dark:text-gray-400 font-medium">إجراء</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -102,6 +103,15 @@
                                 <td class="py-3.5 px-5">@include('components.status-badge', ['status' => $note->status])</td>
                                 <td class="py-3.5 px-5 text-gray-500 dark:text-gray-400">{{ $note->solver?->name ?? '-' }}</td>
                                 <td class="py-3.5 px-5 text-gray-400 dark:text-gray-500">{{ $note->created_at->format('Y-m-d') }}</td>
+                                <td class="py-3.5 px-5">
+                                    <form method="POST" action="{{ route('admin.testNotes.transfer', $note->id) }}" onsubmit="return confirm('نقل هذه الملاحظة إلى الطلبات؟ ستختفي من ملاحظات الاختبار وستبقى بالمرفقات والتعليقات.')">
+                                        @csrf
+                                        <button type="submit" class="inline-flex items-center gap-1.5 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                                            نقل للطلبات
+                                        </button>
+                                    </form>
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>

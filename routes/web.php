@@ -98,6 +98,7 @@ Route::prefix('admin')->middleware('auth:admin')->group(function () {
     Route::get('/test-notes/{id}', [AdminTestNoteController::class, 'show'])->name('admin.testNotes.show');
     Route::patch('/test-notes/{id}/status', [AdminTestNoteController::class, 'updateStatus'])->name('admin.testNotes.updateStatus');
     Route::post('/test-notes/{id}/reply', [AdminTestNoteController::class, 'reply'])->name('admin.testNotes.reply');
+    Route::post('/test-notes/{id}/transfer', [AdminTestNoteController::class, 'transfer'])->name('admin.testNotes.transfer');
 
     Route::get('/settings', [AdminSettingsController::class, 'index'])->name('admin.settings.index');
     Route::post('/settings', [AdminSettingsController::class, 'update'])->name('admin.settings.update');

@@ -157,6 +157,18 @@
         </div>
 
         <div class="border-t border-gray-200 dark:border-gray-700 pt-6 mt-6">
+            <h2 class="text-lg font-bold mb-2">نقل الملاحظة</h2>
+            <p class="text-gray-500 dark:text-gray-400 text-sm mb-4">لو كانت هذه الملاحظة في الحقيقة طلب جديد، انقلها إلى الطلبات. ستختفي من ملاحظات الاختبار وتبقى بالمرفقات والتعليقات كما هي.</p>
+            <form method="POST" action="{{ route('admin.testNotes.transfer', $testNote->id) }}" onsubmit="return confirm('هل أنت متأكد من نقل هذه الملاحظة إلى الطلبات؟ ستختفي من ملاحظات الاختبار.')">
+                @csrf
+                <button type="submit" class="inline-flex items-center gap-2 bg-admin-500 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-admin-700 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                    نقل إلى الطلبات
+                </button>
+            </form>
+        </div>
+
+        <div class="border-t border-gray-200 dark:border-gray-700 pt-6 mt-6">
             <h2 class="text-lg font-bold mb-4">إرسال رسالة</h2>
             <a href="{{ route('admin.messages.create', ['user_id' => $testNote->user_id]) }}" class="inline-flex items-center gap-2 bg-green-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
