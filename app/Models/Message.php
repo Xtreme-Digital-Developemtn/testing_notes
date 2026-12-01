@@ -35,4 +35,9 @@ class Message extends Model
     {
         return $this->belongsTo(ClientRequest::class, 'request_id');
     }
+
+    public function attachments()
+    {
+        return $this->hasMany(MessageAttachment::class);
+    }
 }

@@ -61,6 +61,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/messages', [ClientMessageController::class, 'index'])->name('client.messages.index');
     Route::post('/messages/{id}/read', [ClientMessageController::class, 'markAsRead'])->name('client.messages.read');
+    Route::get('/messages/attachments/{id}', [ClientMessageController::class, 'attachment'])->name('client.messages.attachment');
 
     Route::get('/storage-files', [ClientStorageController::class, 'index'])->name('client.storage.index');
 
